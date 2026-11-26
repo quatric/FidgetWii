@@ -11,7 +11,7 @@
 #include "sound.h"
 
 #ifdef HAVE_UPDATER
-#include <wiiupdate.h>
+#include "updater.h"
 #endif
 
 #include "version.h"

@@ -1,6 +1,6 @@
 # FidgetWii
 
-**Version:** 1.2.4 · **Coder:** quatric
+**Version:** 1.2.0 · **Coder:** quatric
 
 A fidget spinner for the Wii (FidgetWii), Wii U (FidgetWiiU), Switch (FidgetSwitch), 3DS (Fidget3DS) and DS (FidgetDS). Flick it, grab it with the Wii Remote pointer,
 shake it faster, change its color, and try to beat your records.
@@ -120,3 +120,11 @@ textures they use (`data_portable`, `data_3ds`, `data_nds`) from the Wii ones in
 - Spinner photo: [Yellow Fidget Spinner](https://commons.wikimedia.org/wiki/File:Yellow_Fidget_Spinner.png)
   by Daserino, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   The textures in `data/` and the icon are derived from it and are under the same license.
+
+## Updates and controllers on every console
+
+Each build checks GitHub for a newer release and offers to install it: [libwiiupdate](https://github.com/quatric/libwiiupdate) (Wii),
+[libwiiuupdate](https://github.com/quatric/libwiiuupdate) (Wii U), [lib3dsupdate](https://github.com/quatric/lib3dsupdate) (3DS) and
+[libswitchupdate](https://github.com/quatric/libswitchupdate) (Switch). The Wii, Wii U and Switch builds read their controllers
+through [libwiiinput](https://github.com/quatric/libwiiinput), [libwiiuinput](https://github.com/quatric/libwiiuinput) and
+[libswitchinput](https://github.com/quatric/libswitchinput). Clone with `--recursive` to fetch them.

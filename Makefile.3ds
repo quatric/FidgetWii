@@ -24,15 +24,15 @@ APP_ICON	:=	$(TOPDIR)/apps/FidgetWii/icon-3ds.png
 ARCH	:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 
 CFLAGS	:=	-g -Wall -O2 -mword-relocations -ffunction-sections -ffast-math \
-			$(ARCH) -D__3DS__ -DPLATFORM_3DS
+			$(ARCH) -D__3DS__ -DPLATFORM_3DS -DHAVE_UPDATER
 CFLAGS	+=	$(INCLUDE)
 CXXFLAGS	:=	$(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS	:=	-lcitro2d -lcitro3d -lctru -lm
+LIBS	:=	-l3dsupdate -lcitro2d -lcitro3d -lctru -lm
 
-LIBDIRS	:=	$(PORTLIBS) $(CTRULIB)
+LIBDIRS	:=	$(CURDIR)/lib3dsupdate $(PORTLIBS) $(CTRULIB)
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
@@ -60,6 +60,7 @@ all: $(BUILD)
 
 $(BUILD):
 	@[ -d $@ ] || mkdir -p $@
+	@$(MAKE) --no-print-directory -C $(CURDIR)/lib3dsupdate
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile.3ds
 
 clean:

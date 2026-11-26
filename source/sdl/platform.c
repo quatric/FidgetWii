@@ -5,18 +5,17 @@
 #include <switch.h>
 #endif
 #include "platform.h"
+#include "updater.h"
+#include "version.h"
 
 static volatile int exit_request;
 
 void Platform_Init(int argc, char **argv)
 {
-#ifdef PLATFORM_WIIU
-    // libwiiuinput reads the controllers; SDL's joystick layer would compete for the same queues.
+    // libwiiuinput / libswitchinput read the controllers; SDL's joystick layer would compete for the same queues.
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
-#else
-    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
-    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER);
-#endif
+    WIIUPDATE_SetAppPath(argc > 0 ? argv[0] : NULL);
+    WIIUPDATE_Start("quatric", "FidgetWii", FIDGET_VERSION);
 }
 
 double Platform_Now(void)
@@ -36,5 +35,8 @@ void Platform_RequestExit(int request)
 
 void Platform_Shutdown(void)
 {
+    // let the update check finish before the network and video go away
+    WIIUPDATE_Cancel();
+    WIIUPDATE_Wait(5000);
     SDL_Quit();
 }

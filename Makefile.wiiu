@@ -24,15 +24,15 @@ APP_AUTHOR	:=	quatric
 APP_ICON	:=	apps/FidgetWii/icon-wiiu.png
 
 CFLAGS	:=	-g -Wall -O2 -ffunction-sections -ffast-math \
-			$(MACHDEP) -D__WIIU__ -D__WUT__ -DPLATFORM_WIIU
+			$(MACHDEP) -D__WIIU__ -D__WUT__ -DPLATFORM_WIIU -DHAVE_UPDATER
 CFLAGS	+=	$(INCLUDE) $(shell $(PORTLIBS_PATH)/wiiu/bin/sdl2-config --cflags)
 CXXFLAGS	:=	$(CFLAGS)
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-g $(ARCH) $(RPXSPECS) -Wl,-Map,$(notdir $*.map)
 
-LIBS	:=	-linput-wiiu $(shell $(PORTLIBS_PATH)/wiiu/bin/sdl2-config --libs) -lwut -lm
+LIBS	:=	-lwiiuupdate -linput-wiiu $(shell $(PORTLIBS_PATH)/wiiu/bin/sdl2-config --libs) -lwut -lm
 
-LIBDIRS	:=	$(CURDIR)/libwiiuinput $(PORTLIBS) $(WUT_ROOT) $(WUT_ROOT)/usr
+LIBDIRS	:=	$(CURDIR)/libwiiuupdate $(CURDIR)/libwiiuinput $(PORTLIBS) $(WUT_ROOT) $(WUT_ROOT)/usr
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
@@ -57,10 +57,12 @@ export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
 
 
-.PHONY: $(BUILD) clean all libwiiuinput-lib
+.PHONY: $(BUILD) clean all libwiiuinput-lib libwiiuupdate-lib
 all: $(BUILD)
 
-$(BUILD): libwiiuinput-lib
+$(BUILD): libwiiuinput-lib libwiiuupdate-lib
+libwiiuupdate-lib:
+	@$(MAKE) --no-print-directory -C $(CURDIR)/libwiiuupdate
 libwiiuinput-lib:
 	@$(MAKE) --no-print-directory -C $(CURDIR)/libwiiuinput
 

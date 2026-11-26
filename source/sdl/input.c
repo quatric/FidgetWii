@@ -1,7 +1,7 @@
 // Controller and touch input through SDL2: GamePad, Pro Controller and
 // Joy-Cons as game controllers, and the touch screen as a pointer.
 
-#ifndef PLATFORM_WIIU // the Wii U reads its controllers through libwiiuinput (source/wiiu/wiiu_input.c)
+#if !defined(PLATFORM_WIIU) && !defined(PLATFORM_SWITCH) // the Wii U and Switch read their controllers through libwiiuinput / libswitchinput (source/wiiu, source/switch)
 
 #include <math.h>
 #include <SDL.h>
@@ -146,4 +146,4 @@ void Input_Scan(InputState *state)
     state->stick_ang = state->stick_valid ? atan2f(sx, sy) * (180.0f / M_PI) : 0.0f;
 }
 
-#endif // !PLATFORM_WIIU
+#endif // SDL controllers

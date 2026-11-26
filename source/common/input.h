@@ -4,11 +4,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#if defined(PLATFORM_WII) || defined(PLATFORM_WIIU)
-#ifdef PLATFORM_WII
+#if defined(PLATFORM_WII) || defined(PLATFORM_WIIU) || defined(PLATFORM_SWITCH)
+#if defined(PLATFORM_WII)
 #include <wiiuse/wpad.h>
-#else
+#elif defined(PLATFORM_WIIU)
 #include <padscore/wpad.h>
+#else
+#include <input_switch.h> // defines the WPAD_BUTTON_* values
 #endif
 #define BTN_A WPAD_BUTTON_A
 #define BTN_B WPAD_BUTTON_B

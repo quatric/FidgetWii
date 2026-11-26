@@ -13,7 +13,7 @@
 #define RESET_PROMPT "Press X again to reset records"
 #elif defined(PLATFORM_SWITCH)
 #define APP_NAME "FidgetSwitch"
-#define HELP_TEXT "A Flick  B Brake  Touch Grab  L/R Color  + Quit"
+#define HELP_TEXT "A Flick  B Brake  Touch Grab  +/- Color  Stick Click Quit"
 #define RESET_PROMPT "Press X again to reset records"
 #elif defined(PLATFORM_3DS)
 #define APP_NAME "Fidget3DS"
