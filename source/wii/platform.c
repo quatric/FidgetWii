@@ -7,7 +7,7 @@
 
 static volatile int exit_request; // 1 = return to loader, 2 = power off
 
-static void reset_cb(u32 irq, void *ctx) { exit_request = 1; }
+static void reset_cb(void) { exit_request = 1; }
 static void power_cb(void) { exit_request = 2; }
 static void wpad_power_cb(s32 chan) { exit_request = 2; }
 

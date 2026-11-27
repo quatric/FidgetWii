@@ -74,7 +74,7 @@ Copy the `apps/FidgetWii` folder to the root of your SD card and put
 
 ## Building
 
-Needs devkitPPC and libogc.
+Needs devkitPPC and libogc2.
 
     make
 
