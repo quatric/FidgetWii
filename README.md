@@ -128,3 +128,11 @@ Each build checks GitHub for a newer release and offers to install it: [libwiiup
 [libswitchupdate](https://github.com/quatric/libswitchupdate) (Switch). The Wii, Wii U and Switch builds read their controllers
 through [libwiiinput](https://github.com/quatric/libwiiinput), [libwiiuinput](https://github.com/quatric/libwiiuinput) and
 [libswitchinput](https://github.com/quatric/libswitchinput). Clone with `--recursive` to fetch them.
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S
