@@ -20,16 +20,14 @@ static void row(int y, const char *text)
 {
     char line[33];
     snprintf(line, sizeof(line), "%-32.32s", text);
-    if (!strcmp(line, shown[y]))
-        return;
+    if (!strcmp(line, shown[y])) return;
     memcpy(shown[y], line, sizeof(line));
     iprintf("\x1b[%d;0H%s", y, line);
 }
 
 void Hud_Native(const HudInfo *hud)
 {
-    if (!console_ready)
-    {
+    if (!console_ready) {
         videoSetModeSub(MODE_0_2D);
         vramSetBankC(VRAM_C_SUB_BG);
         consoleInit(NULL, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, false, true);
@@ -57,14 +55,11 @@ void Hud_Native(const HudInfo *hud)
     row(15, hud->banner ? "        NEW RECORD!" : "");
     row(18, hud->toast);
 
-    if (hud->help)
-    {
+    if (hud->help) {
         row(21, "A Flick  Y Flick back  B Brake");
         row(22, "Touch Grab  L/R Color  Up Sound");
         row(23, "Down Help  X Reset records");
-    }
-    else
-    {
+    } else {
         row(21, "");
         row(22, "");
         row(23, "");

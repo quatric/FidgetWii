@@ -9,12 +9,11 @@
 #include "body_bin.h"
 #include "detail_bin.h"
 
-#define TEX_SIZE 512
+#define TEX_SIZE  512
 
 #define FIFO_SIZE (256 * 1024)
 
-typedef struct
-{
+typedef struct {
     const FontInfo *info;
     GXTexObj tex;
 } Font;
@@ -41,18 +40,14 @@ int Gfx_NumTargets(void)
     return 1;
 }
 
-void Gfx_SetTarget(int target)
-{
-}
+void Gfx_SetTarget(int target) {}
 
 bool Gfx_TargetHasHud(int target)
 {
     return true;
 }
 
-void Gfx_Shutdown(void)
-{
-}
+void Gfx_Shutdown(void) {}
 
 static void Gfx_LoadTexture(GXTexObj *obj, const void *data, u32 size, u16 w, u16 h, u8 fmt, bool smooth);
 
@@ -77,8 +72,7 @@ void Gfx_Init(void)
     VIDEO_Init();
     rmode = VIDEO_GetPreferredMode(NULL);
 
-    if (CONF_GetAspectRatio() == CONF_ASPECT_16_9)
-        aspect_x = 0.75f;
+    if (CONF_GetAspectRatio() == CONF_ASPECT_16_9) aspect_x = 0.75f;
 
     xfb[0] = MEM_K0_TO_K1(SYS_AllocateFramebuffer(rmode));
     xfb[1] = MEM_K0_TO_K1(SYS_AllocateFramebuffer(rmode));
@@ -88,8 +82,7 @@ void Gfx_Init(void)
     VIDEO_SetBlack(TRUE);
     VIDEO_Flush();
     VIDEO_WaitVSync();
-    if (rmode->viTVMode & VI_NON_INTERLACE)
-        VIDEO_WaitVSync();
+    if (rmode->viTVMode & VI_NON_INTERLACE) VIDEO_WaitVSync();
 
     void *fifo = memalign(32, FIFO_SIZE);
     memset(fifo, 0, FIFO_SIZE);
@@ -105,8 +98,7 @@ void Gfx_Init(void)
     GX_SetDispCopySrc(0, 0, rmode->fbWidth, rmode->efbHeight);
     GX_SetDispCopyDst(rmode->fbWidth, xfbHeight);
     GX_SetCopyFilter(rmode->aa, rmode->sample_pattern, GX_TRUE, rmode->vfilter);
-    GX_SetFieldMode(rmode->field_rendering,
-                    ((rmode->viHeight == 2 * rmode->xfbHeight) ? GX_ENABLE : GX_DISABLE));
+    GX_SetFieldMode(rmode->field_rendering, ((rmode->viHeight == 2 * rmode->xfbHeight) ? GX_ENABLE : GX_DISABLE));
     GX_SetPixelFmt(rmode->aa ? GX_PF_RGB565_Z16 : GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     GX_SetCullMode(GX_CULL_NONE);
     GX_CopyDisp(xfb[0], GX_TRUE);
@@ -162,8 +154,7 @@ void Gfx_EndFrame(void)
     GX_CopyDisp(xfb[fb], GX_TRUE);
     GX_DrawDone();
     VIDEO_SetNextFramebuffer(xfb[fb]);
-    if (first)
-    {
+    if (first) {
         VIDEO_SetBlack(FALSE);
         first = false;
     }
@@ -208,8 +199,7 @@ void Gfx_Disc(float cx, float cy, float radius, Color inner, Color outer)
     use_color_only();
     GX_Begin(GX_TRIANGLEFAN, GX_VTXFMT0, segments + 2);
     vtx(cx, cy, inner, 0, 0);
-    for (int i = 0; i <= segments; i++)
-    {
+    for (int i = 0; i <= segments; i++) {
         float a = i * (2.0f * M_PI / segments);
         vtx(cx + cosf(a) * radius * aspect_x, cy + sinf(a) * radius, outer, 0, 0);
     }
@@ -224,8 +214,7 @@ void Gfx_RotatedTexture(int which, float cx, float cy, float size, float angle, 
 
     use_texture(which == TEX_BODY ? &body_tex : &detail_tex);
     GX_Begin(GX_QUADS, GX_VTXFMT0, 4);
-    for (int i = 0; i < 4; i++)
-    {
+    for (int i = 0; i < 4; i++) {
         float x = corners[i][0] * size, y = corners[i][1] * size;
         vtx(cx + (x * c - y * s) * aspect_x, cy + (x * s + y * c), tint, corners[i][2], corners[i][3]);
     }
@@ -245,11 +234,9 @@ float Gfx_TextWidth(const char *text, float scale)
     float k;
     const Font *font = pick_font(scale, &k);
     float w = 0.0f;
-    for (; *text; text++)
-    {
+    for (; *text; text++) {
         u8 c = (u8)*text;
-        if (c < 32 || c > 126)
-            c = '?';
+        if (c < 32 || c > 126) c = '?';
         w += font->info->glyphs[c - 32].advance * 0.25f;
     }
     return w * k * aspect_x;
@@ -262,10 +249,8 @@ void Gfx_Text(float x, float y, float scale, Color color, const char *text)
     const FontInfo *info = font->info;
     int quads = 0;
     for (const char *p = text; *p; p++)
-        if (*p != ' ')
-            quads++;
-    if (!quads)
-        return;
+        if (*p != ' ') quads++;
+    if (!quads) return;
 
     float baseline = y + 16.0f * scale * 0.95f;
     float pen = x;
@@ -273,14 +258,11 @@ void Gfx_Text(float x, float y, float scale, Color color, const char *text)
 
     use_texture((GXTexObj *)&font->tex);
     GX_Begin(GX_QUADS, GX_VTXFMT0, quads * 4);
-    for (; *text; text++)
-    {
+    for (; *text; text++) {
         u8 c = (u8)*text;
-        if (c < 32 || c > 126)
-            c = '?';
+        if (c < 32 || c > 126) c = '?';
         const FontGlyph *g = &info->glyphs[c - 32];
-        if (c != ' ')
-        {
+        if (c != ' ') {
             float gx = pen + g->left * k * aspect_x, gy = baseline + g->top * k;
             float gw = g->w * k * aspect_x, gh = g->h * k;
             float s0 = g->x * iw, t0 = g->y * ih, s1 = (g->x + g->w) * iw, t1 = (g->y + g->h) * ih;

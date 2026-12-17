@@ -19,8 +19,7 @@ void Sound_Init(void)
     // Low-passed noise shaped by a smooth envelope, plus a faint bearing hum
     float lp = 0.0f;
     u32 seed = 0x1234567;
-    for (int i = 0; i < WHOOSH_LEN; i++)
-    {
+    for (int i = 0; i < WHOOSH_LEN; i++) {
         seed = seed * 1103515245 + 12345;
         float noise = ((seed >> 16) & 0x7FFF) / 16384.0f - 1.0f;
         lp += (noise - lp) * 0.18f;
@@ -40,17 +39,14 @@ void Sound_Update(float rpm, bool enabled)
 {
     float arms_per_sec = fabsf(rpm) * 3.0f / 60.0f;
     int volume = 0;
-    if (enabled && arms_per_sec > 0.5f)
-    {
+    if (enabled && arms_per_sec > 0.5f) {
         float v = fabsf(rpm) / 900.0f;
         if (v > 1.0f) v = 1.0f;
         volume = (int)(sqrtf(v) * 100.0f);
     }
 
-    if (volume <= 0)
-    {
-        if (voice >= 0)
-        {
+    if (volume <= 0) {
+        if (voice >= 0) {
             soundKill(voice);
             voice = -1;
         }
@@ -64,8 +60,7 @@ void Sound_Update(float rpm, bool enabled)
 
     if (voice < 0)
         voice = soundPlaySample(whoosh, SoundFormat_16Bit, WHOOSH_LEN * sizeof(s16), freq, volume, 64, true, 0);
-    else
-    {
+    else {
         soundSetFreq(voice, freq);
         soundSetVolume(voice, volume);
     }
@@ -73,7 +68,6 @@ void Sound_Update(float rpm, bool enabled)
 
 void Sound_Shutdown(void)
 {
-    if (voice >= 0)
-        soundKill(voice);
+    if (voice >= 0) soundKill(voice);
     voice = -1;
 }

@@ -66,6 +66,8 @@ jobs:
     container: devkitpro/devkita64:latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - name: Install Switch libraries
         run: |
           # The image already ships these; pkg.devkitpro.org refuses requests from CI runners.
@@ -83,6 +85,8 @@ jobs:
     container: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - name: Install 3DS libraries
         run: |
           # The image already ships these; pkg.devkitpro.org refuses requests from CI runners.

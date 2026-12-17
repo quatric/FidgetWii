@@ -20,9 +20,7 @@ int Platform_ExitRequested(void)
     return aptMainLoop() ? 0 : 1;
 }
 
-void Platform_RequestExit(int request)
-{
-}
+void Platform_RequestExit(int request) {}
 
 void Platform_Shutdown(void)
 {

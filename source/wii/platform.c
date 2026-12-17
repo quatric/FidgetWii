@@ -7,9 +7,18 @@
 
 static volatile int exit_request; // 1 = return to loader, 2 = power off
 
-static void reset_cb(void) { exit_request = 1; }
-static void power_cb(void) { exit_request = 2; }
-static void wpad_power_cb(s32 chan) { exit_request = 2; }
+static void reset_cb(void)
+{
+    exit_request = 1;
+}
+static void power_cb(void)
+{
+    exit_request = 2;
+}
+static void wpad_power_cb(s32 chan)
+{
+    exit_request = 2;
+}
 
 void Platform_Init(int argc, char **argv)
 {
@@ -38,6 +47,5 @@ void Platform_RequestExit(int request)
 
 void Platform_Shutdown(void)
 {
-    if (exit_request == 2)
-        SYS_ResetSystem(SYS_POWEROFF, 0, 0);
+    if (exit_request == 2) SYS_ResetSystem(SYS_POWEROFF, 0, 0);
 }
