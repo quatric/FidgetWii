@@ -11,6 +11,7 @@ The photo is split into two layers that are drawn on top of each other:
 The image is re-centred on the spinner's centre of mass so it rotates around
 the middle cap instead of wobbling. Requires Pillow.
 """
+
 import colorsys
 import math
 import sys

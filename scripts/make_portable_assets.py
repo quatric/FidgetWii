@@ -12,6 +12,7 @@ platform needs plain pixels, so this writes, into assets/portable/:
 
 Requires Pillow.
 """
+
 import re
 from pathlib import Path
 
@@ -52,7 +53,7 @@ def decode_ia8(buf, w, h):
             for y in range(4):
                 for x in range(4):
                     o = ((by + y) * w + bx + x) * 2
-                    px[o + 1] = buf[i]      # alpha comes first in the file
+                    px[o + 1] = buf[i]  # alpha comes first in the file
                     px[o] = buf[i + 1]
                     i += 2
     return px
@@ -66,14 +67,14 @@ def decode_rgba8(buf, w, h):
             for y in range(4):
                 for x in range(4):
                     o = ((by + y) * w + bx + x) * 4
-                    px[o + 3] = buf[i]       # A
-                    px[o] = buf[i + 1]       # R
+                    px[o + 3] = buf[i]  # A
+                    px[o] = buf[i + 1]  # R
                     i += 2
             for y in range(4):
                 for x in range(4):
                     o = ((by + y) * w + bx + x) * 4
-                    px[o + 1] = buf[i]       # G
-                    px[o + 2] = buf[i + 1]   # B
+                    px[o + 1] = buf[i]  # G
+                    px[o + 2] = buf[i + 1]  # B
                     i += 2
     return px
 
@@ -118,9 +119,10 @@ def make_t3x():
     out = ROOT / "data_3ds"
     out.mkdir(exist_ok=True)
     for name in ("body", "detail", "font_small", "font_large"):
-        subprocess.run([tex3ds, "-f", "rgba8888", "-z", "auto", str(OUT / f"{name}.png"),
-                        "-o", str(out / f"{name}.t3x")], check=True)
-
+        subprocess.run(
+            [tex3ds, "-f", "rgba8888", "-z", "auto", str(OUT / f"{name}.png"), "-o", str(out / f"{name}.t3x")],
+            check=True,
+        )
 
 
 def make_nds(body_im, detail_im):
@@ -135,7 +137,7 @@ def make_nds(body_im, detail_im):
     body = shrink(body_im)
     data = bytearray()
     for r, g, b, a in body.getdata():
-        data.append(((a >> 5) << 5) | (r >> 3))   # alpha in the top 3 bits, shade index below
+        data.append(((a >> 5) << 5) | (r >> 3))  # alpha in the top 3 bits, shade index below
     (out / "body_a3i5.bin").write_bytes(bytes(data))
     pal = bytearray()
     for i in range(32):
