@@ -6,6 +6,7 @@ Usage: make_font.py <font.otf>
 Writes data/font_small.bin, data/font_large.bin and source/font_data.h.
 Only printable ASCII is rendered. Requires Pillow.
 """
+
 import sys
 from pathlib import Path
 
