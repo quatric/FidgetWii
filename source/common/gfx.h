@@ -4,8 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef struct
-{
+typedef struct {
     uint8_t r, g, b, a;
 } Color;
 
@@ -14,8 +13,7 @@ typedef struct
 #define SCREEN_W 640
 #define SCREEN_H 480
 
-enum
-{
+enum {
     TEX_BODY,   // plastic shade map, tinted by the vertex colour
     TEX_DETAIL, // bearings, untinted
 };

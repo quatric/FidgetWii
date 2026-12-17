@@ -9,7 +9,7 @@
 #include "sound.h"
 
 #define WHOOSH_LEN 512
-#define CHANNEL 0
+#define CHANNEL    0
 
 static s16 *whoosh;
 static ndspWaveBuf wave;
@@ -17,18 +17,15 @@ static bool ready;
 
 void Sound_Init(void)
 {
-    if (R_FAILED(ndspInit()))
-        return;
+    if (R_FAILED(ndspInit())) return;
 
     whoosh = linearAlloc(WHOOSH_LEN * sizeof(s16));
-    if (!whoosh)
-        return;
+    if (!whoosh) return;
 
     // Low-passed noise shaped by a smooth envelope, plus a faint bearing hum
     float lp = 0.0f;
     u32 seed = 0x1234567;
-    for (int i = 0; i < WHOOSH_LEN; i++)
-    {
+    for (int i = 0; i < WHOOSH_LEN; i++) {
         seed = seed * 1103515245 + 12345;
         float noise = ((seed >> 16) & 0x7FFF) / 16384.0f - 1.0f;
         lp += (noise - lp) * 0.18f;
@@ -61,13 +58,11 @@ void Sound_Init(void)
 
 void Sound_Update(float rpm, bool enabled)
 {
-    if (!ready)
-        return;
+    if (!ready) return;
 
     float arms_per_sec = fabsf(rpm) * 3.0f / 60.0f;
     float volume = 0.0f;
-    if (enabled && arms_per_sec > 0.5f)
-    {
+    if (enabled && arms_per_sec > 0.5f) {
         float v = fabsf(rpm) / 900.0f;
         if (v > 1.0f) v = 1.0f;
         volume = sqrtf(v) * 150.0f / 255.0f;
@@ -85,8 +80,7 @@ void Sound_Update(float rpm, bool enabled)
 
 void Sound_Shutdown(void)
 {
-    if (!ready)
-        return;
+    if (!ready) return;
     ndspChnWaveBufClear(CHANNEL);
     ndspExit();
     linearFree(whoosh);

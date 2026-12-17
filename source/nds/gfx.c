@@ -9,7 +9,7 @@
 #include "body_pal_bin.h"
 #include "detail_rgba5551_bin.h"
 
-#define UNIT (0.4f / 32.0f) // virtual 640x480 pixel -> GL units (screen is 8x6)
+#define UNIT          (0.4f / 32.0f) // virtual 640x480 pixel -> GL units (screen is 8x6)
 #define DISC_SEGMENTS 20
 
 static int body_id, detail_id;
@@ -31,9 +31,7 @@ int Gfx_NumTargets(void)
     return 1;
 }
 
-void Gfx_SetTarget(int target)
-{
-}
+void Gfx_SetTarget(int target) {}
 
 // The HUD is not drawn with Gfx_Text on this platform.
 bool Gfx_TargetHasHud(int target)
@@ -63,19 +61,15 @@ void Gfx_Init(void)
 
     glGenTextures(1, &body_id);
     glBindTexture(0, body_id);
-    glTexImage2D(0, 0, GL_RGB32_A3, TEXTURE_SIZE_128, TEXTURE_SIZE_128, 0,
-                 TEXGEN_TEXCOORD, body_a3i5_bin);
+    glTexImage2D(0, 0, GL_RGB32_A3, TEXTURE_SIZE_128, TEXTURE_SIZE_128, 0, TEXGEN_TEXCOORD, body_a3i5_bin);
     glColorTableEXT(0, 0, 32, 0, 0, (const u16 *)body_pal_bin);
 
     glGenTextures(1, &detail_id);
     glBindTexture(0, detail_id);
-    glTexImage2D(0, 0, GL_RGBA, TEXTURE_SIZE_128, TEXTURE_SIZE_128, 0,
-                 TEXGEN_TEXCOORD, detail_rgba5551_bin);
+    glTexImage2D(0, 0, GL_RGBA, TEXTURE_SIZE_128, TEXTURE_SIZE_128, 0, TEXGEN_TEXCOORD, detail_rgba5551_bin);
 }
 
-void Gfx_Shutdown(void)
-{
-}
+void Gfx_Shutdown(void) {}
 
 void Gfx_BeginFrame(void)
 {
@@ -94,8 +88,7 @@ void Gfx_EndFrame(void)
 static bool begin_poly(uint8_t alpha)
 {
     int a = (alpha * 31 + 127) / 255;
-    if (a == 0)
-        return false; // alpha 0 would be wireframe
+    if (a == 0) return false; // alpha 0 would be wireframe
     poly_id = poly_id % 60 + 1;
     glPolyFmt(POLY_ALPHA(a) | POLY_ID(poly_id) | POLY_CULL_NONE);
     depth += 0.004f;
@@ -114,8 +107,7 @@ static inline void vertex(float x, float y)
 
 void Gfx_Rect(float x, float y, float w, float h, Color top, Color bottom)
 {
-    if (!begin_poly(top.a > bottom.a ? top.a : bottom.a))
-        return;
+    if (!begin_poly(top.a > bottom.a ? top.a : bottom.a)) return;
     glBindTexture(0, 0);
     glBegin(GL_QUADS);
     color(top);
@@ -129,13 +121,11 @@ void Gfx_Rect(float x, float y, float w, float h, Color top, Color bottom)
 
 void Gfx_Disc(float cx, float cy, float radius, Color inner, Color outer)
 {
-    if (!begin_poly(inner.a > outer.a ? inner.a : outer.a))
-        return;
+    if (!begin_poly(inner.a > outer.a ? inner.a : outer.a)) return;
     glBindTexture(0, 0);
     glBegin(GL_TRIANGLES);
     float px = cx + radius, py = cy;
-    for (int i = 1; i <= DISC_SEGMENTS; i++)
-    {
+    for (int i = 1; i <= DISC_SEGMENTS; i++) {
         float a = i * (2.0f * M_PI / DISC_SEGMENTS);
         float nx = cx + cosf(a) * radius, ny = cy + sinf(a) * radius;
         color(inner);
@@ -155,13 +145,11 @@ void Gfx_RotatedTexture(int which, float cx, float cy, float size, float angle, 
         {-0.5f, -0.5f, 0, 0}, {0.5f, -0.5f, 128, 0}, {0.5f, 0.5f, 128, 128}, {-0.5f, 0.5f, 0, 128}};
     float c = cosf(angle), s = sinf(angle);
 
-    if (!begin_poly(tint.a))
-        return;
+    if (!begin_poly(tint.a)) return;
     glBindTexture(0, which == TEX_BODY ? body_id : detail_id);
     color(tint);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; i++)
-    {
+    for (int i = 0; i < 4; i++) {
         float x = corners[i][0] * size, y = corners[i][1] * size;
         glTexCoord2t16(inttot16((int)corners[i][2]), inttot16((int)corners[i][3]));
         vertex(cx + (x * c - y * s), cy + (x * s + y * c));
@@ -175,13 +163,9 @@ float Gfx_TextWidth(const char *text, float scale)
     return 0.0f;
 }
 
-void Gfx_Text(float x, float y, float scale, Color color, const char *text)
-{
-}
+void Gfx_Text(float x, float y, float scale, Color color, const char *text) {}
 
-void Gfx_TextShadow(float x, float y, float scale, Color color, const char *text)
-{
-}
+void Gfx_TextShadow(float x, float y, float scale, Color color, const char *text) {}
 
 void Gfx_Pointer(float x, float y)
 {

@@ -1,7 +1,8 @@
 // Controller and touch input through SDL2: GamePad, Pro Controller and
 // Joy-Cons as game controllers, and the touch screen as a pointer.
 
-#if !defined(PLATFORM_WIIU) && !defined(PLATFORM_SWITCH) // the Wii U and Switch read their controllers through libwiiuinput / libswitchinput (source/wiiu, source/switch)
+#if !defined(PLATFORM_WIIU) && !defined(PLATFORM_SWITCH) // the Wii U and Switch read their controllers through
+                                                         // libwiiuinput / libswitchinput (source/wiiu, source/switch)
 
 #include <math.h>
 #include <SDL.h>
@@ -18,12 +19,9 @@ static float touch_x, touch_y;
 
 static void open_pad(int index)
 {
-    if (!SDL_IsGameController(index))
-        return;
-    for (int i = 0; i < MAX_PADS; i++)
-    {
-        if (!pads[i])
-        {
+    if (!SDL_IsGameController(index)) return;
+    for (int i = 0; i < MAX_PADS; i++) {
+        if (!pads[i]) {
             pads[i] = SDL_GameControllerOpen(index);
             return;
         }
@@ -32,10 +30,8 @@ static void open_pad(int index)
 
 static void close_pad(SDL_JoystickID id)
 {
-    for (int i = 0; i < MAX_PADS; i++)
-    {
-        if (pads[i] && SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pads[i])) == id)
-        {
+    for (int i = 0; i < MAX_PADS; i++) {
+        if (pads[i] && SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pads[i])) == id) {
             SDL_GameControllerClose(pads[i]);
             pads[i] = NULL;
         }
@@ -51,17 +47,18 @@ void Input_Init(void)
 
 void Input_Shutdown(void)
 {
-    for (int i = 0; i < MAX_PADS; i++)
-    {
-        if (pads[i])
-            SDL_GameControllerClose(pads[i]);
+    for (int i = 0; i < MAX_PADS; i++) {
+        if (pads[i]) SDL_GameControllerClose(pads[i]);
         pads[i] = NULL;
     }
 }
 
 static uint32_t read_pad(SDL_GameController *pad, float *sx, float *sy)
 {
-    static const struct { SDL_GameControllerButton from; uint32_t to; } map[] = {
+    static const struct {
+        SDL_GameControllerButton from;
+        uint32_t to;
+    } map[] = {
         {SDL_CONTROLLER_BUTTON_A, BTN_A},
         {SDL_CONTROLLER_BUTTON_B, BTN_B},
         {SDL_CONTROLLER_BUTTON_Y, BTN_1},
@@ -77,13 +74,11 @@ static uint32_t read_pad(SDL_GameController *pad, float *sx, float *sy)
     };
     uint32_t held = 0;
     for (size_t i = 0; i < sizeof(map) / sizeof(map[0]); i++)
-        if (SDL_GameControllerGetButton(pad, map[i].from))
-            held |= map[i].to;
+        if (SDL_GameControllerGetButton(pad, map[i].from)) held |= map[i].to;
 
     float x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX) / 32767.0f;
     float y = -SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY) / 32767.0f;
-    if (hypotf(x, y) > hypotf(*sx, *sy))
-    {
+    if (hypotf(x, y) > hypotf(*sx, *sy)) {
         *sx = x;
         *sy = y;
     }
@@ -95,10 +90,8 @@ void Input_Scan(InputState *state)
     SDL_Event e;
     bool touch_began = false;
 
-    while (SDL_PollEvent(&e))
-    {
-        switch (e.type)
-        {
+    while (SDL_PollEvent(&e)) {
+        switch (e.type) {
         case SDL_QUIT:
             Platform_RequestExit(1);
             break;
@@ -127,15 +120,13 @@ void Input_Scan(InputState *state)
     float sx = 0, sy = 0;
     uint32_t held = 0;
     for (int i = 0; i < MAX_PADS; i++)
-        if (pads[i])
-            held |= read_pad(pads[i], &sx, &sy);
+        if (pads[i]) held |= read_pad(pads[i], &sx, &sy);
 
     // The touch screen acts as the pointer: touching is holding B.
     state->ir_valid = touching;
     state->ir_x = touch_x;
     state->ir_y = touch_y;
-    if (touching)
-        held |= BTN_B;
+    if (touching) held |= BTN_B;
 
     state->held = held;
     state->down = (held & ~prev_held) | (touch_began ? BTN_B : 0);

@@ -16,8 +16,7 @@
 
 #define DISC_SEGMENTS 32
 
-typedef struct
-{
+typedef struct {
     const FontInfo *info;
     C3D_Tex tex;
     Tex3DS_SubTexture glyphs[95];
@@ -60,8 +59,7 @@ bool Gfx_TargetHasHud(int target)
 static void load_image(const void *data, size_t size, C3D_Tex *tex, Tex3DS_SubTexture *sub)
 {
     Tex3DS_Texture t3x = Tex3DS_TextureImport(data, size, tex, NULL, false);
-    if (!t3x)
-        return;
+    if (!t3x) return;
     *sub = *Tex3DS_GetSubTexture(t3x, 0);
     Tex3DS_TextureFree(t3x);
     C3D_TexSetFilter(tex, GPU_LINEAR, GPU_LINEAR);
@@ -74,8 +72,7 @@ static void load_font(Font *font, const FontInfo *info, const void *data, size_t
     load_image(data, size, &font->tex, &whole);
     font->info = info;
     float tw = font->tex.width, th = font->tex.height;
-    for (int i = 0; i < 95; i++)
-    {
+    for (int i = 0; i < 95; i++) {
         const FontGlyph *g = &info->glyphs[i];
         Tex3DS_SubTexture *s = &font->glyphs[i];
         s->width = g->w;
@@ -122,13 +119,10 @@ void Gfx_SetTarget(int target)
     C2D_TargetClear(targets[target], clear_color);
     C2D_SceneBegin(targets[target]);
     C2D_SetTintMode(C2D_TintMult);
-    if (target == 0)
-    {
+    if (target == 0) {
         sx = 400.0f / SCREEN_W;
         sy = 240.0f / SCREEN_H;
-    }
-    else
-    {
+    } else {
         sx = 320.0f / SCREEN_W;
         sy = 240.0f / SCREEN_H;
     }
@@ -150,8 +144,7 @@ void Gfx_Disc(float cx, float cy, float radius, Color inner, Color outer)
 {
     u32 ci = col(inner), co = col(outer);
     float px = cx + radius * aspect_x, py = cy;
-    for (int i = 1; i <= DISC_SEGMENTS; i++)
-    {
+    for (int i = 1; i <= DISC_SEGMENTS; i++) {
         float a = i * (2.0f * M_PI / DISC_SEGMENTS);
         float nx = cx + cosf(a) * radius * aspect_x, ny = cy + sinf(a) * radius;
         C2D_DrawTriangle(cx * sx, cy * sy, ci, px * sx, py * sy, co, nx * sx, ny * sy, co, 0);
@@ -190,11 +183,9 @@ float Gfx_TextWidth(const char *text, float scale)
     float k;
     const Font *font = pick_font(scale, &k);
     float w = 0.0f;
-    for (; *text; text++)
-    {
+    for (; *text; text++) {
         uint8_t c = (uint8_t)*text;
-        if (c < 32 || c > 126)
-            c = '?';
+        if (c < 32 || c > 126) c = '?';
         w += font->info->glyphs[c - 32].advance * 0.25f;
     }
     return w * k * aspect_x;
@@ -212,14 +203,11 @@ void Gfx_Text(float x, float y, float scale, Color color, const char *text)
     C2D_ImageTint t;
     C2D_PlainImageTint(&t, col(color), 1.0f);
 
-    for (; *text; text++)
-    {
+    for (; *text; text++) {
         uint8_t c = (uint8_t)*text;
-        if (c < 32 || c > 126)
-            c = '?';
+        if (c < 32 || c > 126) c = '?';
         const FontGlyph *g = &info->glyphs[c - 32];
-        if (c != ' ' && g->w && g->h)
-        {
+        if (c != ' ' && g->w && g->h) {
             float gx = pen + g->left * k * aspect_x, gy = baseline + g->top * k;
             C2D_Image img = {(C3D_Tex *)&font->tex, &font->glyphs[c - 32]};
             C2D_DrawImageAt(img, gx * sx, gy * sy, 0, &t, k * sy, k * sy);

@@ -6,7 +6,7 @@
 #if defined(PLATFORM_WII)
 #include <fat.h>
 #include <sdcard/wiisd_io.h>
-#define SAVE_ROOT "sd:"
+#define SAVE_ROOT  "sd:"
 #define SAVE_DIR_1 "sd:/apps"
 #define SAVE_DIR_2 "sd:/apps/FidgetWii"
 #elif defined(PLATFORM_WIIU)
@@ -44,8 +44,7 @@ static bool mount_storage(void)
 #if defined(PLATFORM_WII)
     return fatMountSimple("sd", &__io_wiisd);
 #elif defined(PLATFORM_WIIU)
-    if (!WHBMountSdCard())
-        return false;
+    if (!WHBMountSdCard()) return false;
     const char *mount = WHBGetSdCardMountPath();
     snprintf(save_root, sizeof(save_root), "%s%s", mount[0] == '/' ? "fs:" : "", mount);
     snprintf(save_dir, sizeof(save_dir), "%s/wiiu/apps/FidgetWiiU", save_root);
@@ -79,24 +78,20 @@ bool Save_Init(SaveData *data)
     data->sound = true;
 
     mounted = mount_storage();
-    if (!mounted)
-        return false;
+    if (!mounted) return false;
 
     FILE *f = fopen(SAVE_FILE, "r");
-    if (!f)
-    {
+    if (!f) {
         // Nothing saved yet: make sure the card is writable at all.
         make_dirs();
         return true;
     }
 
     char line[128];
-    while (fgets(line, sizeof(line), f))
-    {
+    while (fgets(line, sizeof(line), f)) {
         char key[64];
         double value;
-        if (sscanf(line, "%63[^=]=%lf", key, &value) != 2)
-            continue;
+        if (sscanf(line, "%63[^=]=%lf", key, &value) != 2) continue;
         if (!strcmp(key, "best_rpm"))
             data->best_rpm = value;
         else if (!strcmp(key, "longest_spin"))
@@ -114,14 +109,12 @@ bool Save_Init(SaveData *data)
 
 bool Save_Write(const SaveData *data)
 {
-    if (!mounted)
-        return false;
+    if (!mounted) return false;
 
     make_dirs();
 
     FILE *f = fopen(SAVE_FILE, "w");
-    if (!f)
-        return false;
+    if (!f) return false;
 
     fprintf(f, "# FidgetWii records\n");
     fprintf(f, "best_rpm=%.1f\n", data->best_rpm);
@@ -135,8 +128,7 @@ bool Save_Write(const SaveData *data)
 
 void Save_Shutdown(void)
 {
-    if (mounted)
-    {
+    if (mounted) {
 #if defined(PLATFORM_WII)
         fatUnmount("sd:/");
 #elif defined(PLATFORM_WIIU)

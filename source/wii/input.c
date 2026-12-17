@@ -27,7 +27,8 @@ void Input_Shutdown(void)
     // WPAD_Shutdown frees the Wii Remote state while the Bluetooth stack can
     // still deliver events for it, which crashes in libogc's __wpad_eventCB.
     // Disconnect the remotes first and let their events drain.
-    for (int ch = 0; ch < WPAD_MAX_WIIMOTES; ch++) WPAD_Disconnect(ch);
+    for (int ch = 0; ch < WPAD_MAX_WIIMOTES; ch++)
+        WPAD_Disconnect(ch);
     usleep(300000);
     INPUT_Shutdown();
 }
@@ -50,8 +51,7 @@ void Input_Scan(InputState *state)
 
     // The library scales the GameCube stick by 70; this game read it by 80.
     float mag = INPUT_Stick(INPUT_STICK_LEFT, &x, &y, &src);
-    if (strcmp(src, "GameCube") == 0)
-        mag *= 70.0f / 80.0f;
+    if (strcmp(src, "GameCube") == 0) mag *= 70.0f / 80.0f;
     state->stick_valid = mag >= 0.6f;
     state->stick_ang = state->stick_valid ? atan2f(x, y) * (180.0f / M_PI) : 0.0f;
 }
