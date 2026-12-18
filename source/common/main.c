@@ -130,6 +130,7 @@ int main(int argc, char **argv)
     float toast_timer = 0.0f;
 #ifdef HAVE_UPDATER
     bool update_popup = false;
+    wiiupdate_popup popup;
 #endif
 
     if (!have_sd) {
@@ -150,30 +151,14 @@ int main(int argc, char **argv)
         Input_Scan(&in);
         bool pushed = false;
 
-        // The update popup takes every button but HOME until it is closed:
-        // A installs the update (or just closes it when there is nothing to
-        // install), B closes it or cancels the download.
+        // The popup takes every button but HOME until it is closed. It first asks whether to
+        // send the report of an earlier crash, then shows an update: A installs it (or just
+        // closes the popup when there is nothing to install), B closes it or cancels the download.
 #ifdef HAVE_UPDATER
-        if (WIIUPDATE_TakeNotice()) update_popup = true;
+        int popup_state = WIIUPDATE_Popup(in.down, &popup);
+        update_popup = popup_state != WIIUPDATE_POPUP_CLOSED;
+        if (popup_state == WIIUPDATE_POPUP_EXIT) Platform_RequestExit(1);
         if (update_popup) {
-            switch (WIIUPDATE_InstallState()) {
-            case WIIUPDATE_INSTALL_IDLE:
-                if ((in.down & BTN_A) && WIIUPDATE_CanInstall())
-                    WIIUPDATE_Install();
-                else if (in.down & (BTN_A | BTN_B))
-                    update_popup = false;
-                break;
-            case WIIUPDATE_INSTALL_DOWNLOADING:
-            case WIIUPDATE_INSTALL_EXTRACTING:
-                if (in.down & BTN_B) WIIUPDATE_Cancel();
-                break;
-            case WIIUPDATE_INSTALL_DONE:
-                if (in.down & BTN_A) Platform_RequestExit(1);
-                break;
-            case WIIUPDATE_INSTALL_FAILED:
-                if (in.down & (BTN_A | BTN_B)) update_popup = false;
-                break;
-            }
             in.down &= BTN_HOME;
             in.held = 0;
             in.gforce = 0.0f;
@@ -466,29 +451,8 @@ int main(int argc, char **argv)
 
 #ifdef HAVE_UPDATER
                 if (update_popup) {
-                    wiiupdate_install_state ist = WIIUPDATE_InstallState();
-                    bool busy = ist == WIIUPDATE_INSTALL_DOWNLOADING || ist == WIIUPDATE_INSTALL_EXTRACTING;
-                    char l2[160];
-                    const char *l1 = "Update available", *l3 = WIIUPDATE_Url(), *l4 = "Press A to continue";
-                    snprintf(l2, sizeof(l2), "%s", WIIUPDATE_Message());
-                    if (ist == WIIUPDATE_INSTALL_IDLE && WIIUPDATE_CanInstall()) {
-                        l3 = "";
-                        l4 = "A: Update now    B: Later";
-                    } else if (busy) {
-                        l1 = "Updating...";
-                        l4 = "B: Cancel";
-                        snprintf(l2, sizeof(l2), "%s %s",
-                                 ist == WIIUPDATE_INSTALL_DOWNLOADING ? "Downloading" : "Installing",
-                                 WIIUPDATE_Latest());
-                    } else if (ist == WIIUPDATE_INSTALL_DONE) {
-                        l1 = "Updated";
-                        snprintf(l2, sizeof(l2), "FidgetWii %s is installed.", WIIUPDATE_Latest());
-                        l3 = "";
-                        l4 = "Press A to return to the loader";
-                    } else if (ist == WIIUPDATE_INSTALL_FAILED) {
-                        l1 = "Update failed";
-                        snprintf(l2, sizeof(l2), "%s", WIIUPDATE_InstallError());
-                    }
+                    bool busy = popup.progress >= 0;
+                    const char *l1 = popup.title, *l2 = popup.text, *l3 = popup.detail, *l4 = popup.hint;
                     float w = Gfx_TextWidth(l2, 1.0f);
                     if (Gfx_TextWidth(l3, 1.0f) > w) w = Gfx_TextWidth(l3, 1.0f);
                     if (Gfx_TextWidth(l4, 1.0f) > w) w = Gfx_TextWidth(l4, 1.0f);
@@ -502,7 +466,7 @@ int main(int argc, char **argv)
                     if (busy) {
                         float bw = w - 48;
                         Gfx_Rect(x + 24, y + 86, bw, 14, (Color){0, 0, 0, 160}, (Color){0, 0, 0, 160});
-                        Gfx_Rect(x + 24, y + 86, bw * WIIUPDATE_Progress() / 100.0f, 14, cyan, cyan);
+                        Gfx_Rect(x + 24, y + 86, bw * popup.progress / 100.0f, 14, cyan, cyan);
                     } else
                         Gfx_Text((SCREEN_W - Gfx_TextWidth(l3, 1.0f)) / 2, y + 84, 1.0f, cyan, l3);
                     Gfx_Text((SCREEN_W - Gfx_TextWidth(l4, 1.0f)) / 2, y + 120, 1.0f, white, l4);

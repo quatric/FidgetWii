@@ -20,10 +20,14 @@ static void wpad_power_cb(s32 chan)
     exit_request = 2;
 }
 
+// Crash reports go here, only if the user presses A after a crash
+#define CRASH_DSN "https://ac24f995e3ead85b0770dfeb05cb92ed@o107347.ingest.us.sentry.io/4512624638099456"
+
 void Platform_Init(int argc, char **argv)
 {
     WIIUPDATE_SetAppPath(argc > 0 ? argv[0] : NULL);
     WIIUPDATE_Start("quatric", "FidgetWii", FIDGET_VERSION);
+    WIIUPDATE_CrashInit("FidgetWii", FIDGET_VERSION, CRASH_DSN, NULL); // the popup asks before sending
 
     SYS_SetResetCallback(reset_cb);
     SYS_SetPowerCallback(power_cb);
