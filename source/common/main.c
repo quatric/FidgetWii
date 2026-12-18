@@ -155,7 +155,7 @@ int main(int argc, char **argv)
         // send the report of an earlier crash, then shows an update: A installs it (or just
         // closes the popup when there is nothing to install), B closes it or cancels the download.
 #ifdef HAVE_UPDATER
-        int popup_state = WIIUPDATE_Popup(in.down, &popup);
+        int popup_state = WIIUPDATE_Popup(UPD_KEYS(in.down), &popup);
         update_popup = popup_state != WIIUPDATE_POPUP_CLOSED;
         if (popup_state == WIIUPDATE_POPUP_EXIT) Platform_RequestExit(1);
         if (update_popup) {
