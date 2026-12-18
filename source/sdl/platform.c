@@ -8,6 +8,9 @@
 #include "updater.h"
 #include "version.h"
 
+// Crash reports go here, only if the user presses A after a crash (the Switch library has none yet)
+#define CRASH_DSN "https://ac24f995e3ead85b0770dfeb05cb92ed@o107347.ingest.us.sentry.io/4512624638099456"
+
 static volatile int exit_request;
 
 void Platform_Init(int argc, char **argv)
@@ -16,6 +19,9 @@ void Platform_Init(int argc, char **argv)
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     WIIUPDATE_SetAppPath(argc > 0 ? argv[0] : NULL);
     WIIUPDATE_Start("quatric", "FidgetWii", FIDGET_VERSION);
+#ifdef PLATFORM_WIIU
+    WIIUUPDATE_CrashInit("FidgetWii", FIDGET_VERSION, CRASH_DSN, NULL); // the popup asks before sending
+#endif
 }
 
 double Platform_Now(void)
