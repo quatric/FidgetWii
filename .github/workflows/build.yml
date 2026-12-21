@@ -53,7 +53,7 @@ jobs:
       - name: Install Wii U libraries
         run: |
           # The image already ships these; pkg.devkitpro.org refuses requests from CI runners.
-          dkp-pacman -Q wiiu-dev wiiu-sdl2 || dkp-pacman -Sy --noconfirm --needed wiiu-dev wiiu-sdl2
+          dkp-pacman -Qg wiiu-dev >/dev/null && dkp-pacman -Q wiiu-sdl2 || dkp-pacman -Sy --noconfirm --needed wiiu-dev wiiu-sdl2
       - name: Build
         run: make -f Makefile.wiiu
       - uses: actions/upload-artifact@v4
@@ -108,7 +108,7 @@ jobs:
       - name: Install DS libraries
         run: |
           # The image already ships these; pkg.devkitpro.org refuses requests from CI runners.
-          dkp-pacman -Q nds-dev || dkp-pacman -Sy --noconfirm --needed nds-dev
+          dkp-pacman -Qg nds-dev >/dev/null || dkp-pacman -Sy --noconfirm --needed nds-dev
       - name: Build
         run: make -f Makefile.nds
       - uses: actions/upload-artifact@v4
