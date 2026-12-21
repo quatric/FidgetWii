@@ -9,7 +9,7 @@ shake it faster, change its color, and try to beat your records.
 
 ## Download
 
-Grab the latest build from the [latest release](../../releases/latest): `FidgetWii.zip`. Every push to the main branch refreshes it, and tagged versions get their own entry on the [releases page](../../releases).
+Grab the newest version from the [latest release](../../releases/latest): `FidgetWii.zip`. Each version has its own entry on the [releases page](../../releases).
 
 | Console | File | Install |
 | --- | --- | --- |
