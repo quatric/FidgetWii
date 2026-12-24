@@ -19,7 +19,7 @@ INCLUDES	:=	source/common
 
 APP_TITLE	:=	FidgetSwitch
 APP_AUTHOR	:=	quatric
-APP_VERSION	:=	1.1
+APP_VERSION	:=	1.2.5
 APP_ICON	:=	$(CURDIR)/apps/FidgetWii/icon-switch.jpg
 
 ARCH	:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE

@@ -48,6 +48,7 @@ void Gfx_Init(void)
 
     glInit();
     glEnable(GL_TEXTURE_2D);
+    glEnable(GL_BLEND); // without it translucent polygons are drawn opaque
     glClearColor(3, 3, 6, 31);
     glClearPolyID(63);
     glClearDepth(0x7FFF);
