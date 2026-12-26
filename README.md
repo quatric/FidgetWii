@@ -136,3 +136,7 @@ through [libwiiinput](https://github.com/quatric/libwiiinput), [libwiiuinput](ht
 
 - Email: quatricsoftware@gmail.com
 - Discord: https://discord.gg/GDsUqK498S
+
+---
+
+More open-source projects from [quatric software](https://quatricsoftware.com/).
