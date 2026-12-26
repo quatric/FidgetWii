@@ -3,6 +3,7 @@
 A banner is a lockup: icon | name in Rodin NTLG Bold (not included), with a divider, one "W"
 either side of it and one "W" of padding, text and divider in one colour with a small white
 glow so it stays readable on dark screens. Backgrounds are transparent unless given."""
+
 import os
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
